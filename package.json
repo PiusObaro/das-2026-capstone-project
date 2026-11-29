@@ -3,9 +3,23 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "demo": "node scripts/demo.js",
-    "benchmark": "node scripts/benchmark-lookup.js",
-    "test": "node --test",
-    "start": "node src/server/server.js"
+  "demo": "node scripts/demo.js",
+  "benchmark": "node scripts/benchmark-lookup.js",
+  "test": "node --test",
+  "start": "node src/server/server.js",
+  "dev": "vite --config vite.config.js",
+  "build": "vite build --config vite.config.js"
+},
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.5.0",
+    "@mui/material": "^9.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.3.8"
   }
 }

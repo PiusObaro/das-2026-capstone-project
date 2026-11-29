@@ -251,6 +251,18 @@ if (pathname === "/api/my-events") {
   return sendJson(res, 200, { events });
 }
     
+// Get bookings for events belonging to the logged-in organizer.
+if (pathname === "/api/organizer-bookings") {
+  if (req.method !== "GET") methodNotAllowed();
+
+  const user = authenticate(req);
+  requireRole(user, "organizer");
+
+  const bookings = service.getOrganizerBookings(user.sub);
+
+  return sendJson(res, 200, { bookings });
+}
+
        // Add a ticket tier to an event (organizer only)
        // Get tickets belonging to the logged-in attendee.
 if (pathname === "/api/my-tickets") {
@@ -474,4 +486,35 @@ if (match) {
       error: { code, message },
     });
   }
+}
+
+// Publish an event.
+export function publishEvent(eventId, token) {
+  return apiRequest(`/events/${eventId}/publish`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+// Get bookings belonging to the logged-in organizer.
+export function getOrganizerBookings(token) {
+  return apiRequest("/organizer-bookings", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+// Add a ticket tier to an event.
+export function addTicketTier(eventId, tierDetails, token) {
+  return apiRequest(`/events/${eventId}/tiers`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(tierDetails),
+  });
 }

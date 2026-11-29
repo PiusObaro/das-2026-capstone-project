@@ -682,6 +682,43 @@ getOrganizerEvents(organizerId) {
       }));
     },
 
+    // Get bookings for events belonging to one organizer.
+getOrganizerBookings(organizerId) {
+  const bookings = db.prepare(`
+    SELECT
+      bookings.id,
+      bookings.reference,
+      bookings.customer_name,
+      bookings.quantity,
+      bookings.total_cents,
+      bookings.status,
+      bookings.payment_status,
+      events.id AS event_id,
+      events.name AS event_name,
+      events.organizer_id,
+      tiers.name AS tier_name
+    FROM bookings
+    JOIN tiers ON bookings.tier_id = tiers.id
+    JOIN events ON tiers.event_id = events.id
+    WHERE events.organizer_id = ?
+    ORDER BY bookings.id DESC
+  `).all(organizerId);
+
+  return bookings.map((booking) => ({
+    id: booking.id,
+    reference: booking.reference,
+    customerName: booking.customer_name,
+    quantity: booking.quantity,
+    totalCents: booking.total_cents,
+    status: booking.status,
+    paymentStatus: booking.payment_status,
+    event: {
+      id: booking.event_id,
+      name: booking.event_name,
+    },
+    tierName: booking.tier_name,
+  }));
+},
 
 getAttendeeWaitlist(attendeeId) {
   const entries = db.prepare(`
