@@ -27,10 +27,9 @@ Each Build is one sprint. The "Build" column says which build finishes the story
 | S11 | attendee | join a waitlist for a sold-out tier | I can still get a seat if one frees up | Should | 8 |
 | S12 | attendee | be offered a freed seat, in order, for a limited time | the process is fair | Should | 8 |
 | S13 | attendee | see only my own bookings | my data is private | Must | 7 |
-| S14 | staff | scan a ticket's QR code at the door | I can admit the right people | Must | 9 |
-| S15 | staff | have forged and repeated scans rejected | nobody gets in twice or with a fake | Must | 9 |
+| S14 | staff | enter or paste a signed QR ticket token into the check-in form | I can admit the right people | Must | 9 |
+| S15 | staff | have forged and repeated check-in submissions rejected | nobody gets in twice or with a fake | Must | 9 |
 | S16 | team | run automated tests on every push | we notice breakage early | Should | 2 to 9 |
-
 **Stretch:** organizer sales dashboard, per-seat tickets, promo codes, waitlist notifications, partial refunds, organizer cancels the whole event.
 
 ## Acceptance criteria for the stories that matter most
@@ -75,8 +74,13 @@ Each Build is one sprint. The "Build" column says which build finishes the story
 
 ### S15: Check-in
 
-- **Given** a QR code that was edited or made up **Then** it is rejected as invalid.
-- **Given** a valid code that has already been scanned **Then** it is rejected as a duplicate and shows when it was first used.
+- **Given** an altered or fabricated QR ticket token
+  **When** staff submits it for check-in
+  **Then** it is rejected as invalid.
+
+- **Given** a valid ticket token that has already been checked in
+  **When** staff submits it again
+  **Then** the duplicate check-in is rejected.
 - **Given** a booking that was refunded or cancelled **Then** its code is rejected.
 
 ## Definition of done (every story)
