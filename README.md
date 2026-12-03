@@ -1,62 +1,250 @@
-# Event Ticketing and Booking: Course Capstone
+# EventHub — Event Ticketing and Booking System
 
-**Organizers publish events. Attendees buy tickets. Staff check people in with QR codes.**
+**A full-stack event ticketing platform for organizers, attendees and event staff.**
 
-You will build a full-stack ticketing platform over nine weekly Build sessions, using an AI coding tool as your partner. The app looks simple on the surface. It hides three hard problems, and solving them well is what this project is about.
+EventHub allows organizers to publish events, attendees to book tickets, and assigned staff to verify tickets at event entrances using signed QR tickets.
 
-## The three hard problems
+## Project Overview
 
-1. **Overselling.** One ticket is left and fifty people press Buy at the same moment. Exactly one of them must get it.
-2. **Refunds.** When someone cancels, how much money goes back depends on how close the event is, and the seats must be released exactly once.
-3. **Waitlists.** When an event is sold out and a seat frees up, the person who has waited longest is offered it, for a limited time, and then it passes to the next person.
+EventHub was developed as a nine-build software development capstone project. It demonstrates event management, ticket booking, inventory control, refunds, waitlists, authentication, authorization, QR ticket verification and automated testing.
 
-## What you will build
+The application uses simulated payments. No real money is transferred.
 
-| Role | What they can do |
+## Main Features
+
+### 1. User Authentication and Roles
+- User registration and login.
+- Secure password handling.
+- Token-based authentication.
+- Role-based access control for attendees, organizers and staff.
+
+### 2. Event Management
+- Organizers can create and manage events.
+- Create ticket tiers and set ticket prices and capacities.
+- Publish events.
+- View bookings for their own events.
+
+### 3. Ticket Booking
+- Attendees can browse available events and book tickets.
+- Ticket inventory is updated when bookings are made.
+- Prevents overselling when tickets are no longer available.
+- Payments are simulated.
+
+### 4. Refunds and Cancellations
+- Attendees can cancel eligible bookings.
+- Refund amounts depend on the time remaining before the event.
+- Booking cancellation and ticket inventory updates are protected against repeated processing.
+
+### 5. Waitlist Management
+- Attendees can join a waitlist when a ticket tier is sold out.
+- Available tickets are offered in waiting-list order.
+- Offers have an expiry period.
+
+### 6. QR Tickets and Staff Check-in
+- Confirmed, paid bookings receive signed QR tickets.
+- QR tickets use HMAC-SHA256 signatures.
+- Assigned staff can enter or paste a QR ticket token into the check-in form.
+- Invalid, forged, cancelled, refunded and previously checked-in tickets are rejected.
+
+### 7. Security and Testing
+- Secure password hashing.
+- Authentication and authorization checks.
+- Rate limiting for login and signup.
+- HTTP security headers.
+- Automated tests using Node.js's built-in test runner.
+- GitHub Actions continuous integration.
+
+## User Roles
+
+| Role | Responsibilities |
 |---|---|
-| **Organizer** | Create, edit and publish events and ticket tiers. See bookings for their own events only. |
-| **Attendee** | Browse and search events, book tickets, pay (mock payment), cancel and get a refund, join waitlists, see their own tickets. |
-| **Staff** | Scan tickets at the door for events they are assigned to. Nothing else. |
+| Attendee | Browse events, book tickets, make simulated payments, cancel bookings, request refunds, join waitlists and view tickets. |
+| Organizer | Create events, manage ticket tiers, publish events, view bookings and assign staff. |
+| Staff | Check in valid tickets for events assigned to them. |
 
-The finished project has a website (HTML, CSS, JavaScript), a JavaScript API, and a database. Payments are simulated: no real money moves.
+## Technology Stack
 
-## How the course works
+| Component | Technology |
+|---|---|
+| Frontend | React 19 |
+| UI Components | Material UI (MUI) 9 |
+| Frontend Development Server | Vite 8 |
+| Backend | Node.js |
+| Database | SQLite |
+| QR Code Generation | qrcode.react |
+| Authentication | Signed tokens and password hashing |
+| Testing | Node.js built-in test runner |
+| Version Control | Git and GitHub |
+| CI | GitHub Actions |
 
-Every Build session has four steps:
+## Requirements
 
-1. **Gap lesson.** Your instructor teaches the things you have not been taught yet but need for this build.
-2. **Prompt and build.** You give your AI tool a clear description of the milestone and the rules, and let it write a first draft.
-3. **Review.** You read the code, run it, and decide what is wrong. You fix it, and you tell the AI why it was wrong.
-4. **Ship.** You commit on a branch named `build-N`, open a pull request into `main`, and merge it.
+- Node.js v22.13.0 or higher.
+- npm.
+- Git.
+- A Windows, macOS or Linux development environment.
 
-**The AI writing the code is not the skill being graded.** The skill is knowing what to ask for, and knowing whether what came back is correct.
+Check your Node.js version:
 
-### The AI log
+```cmd
+node --version
+```
 
-Keep a file called `docs/ai-log.md`. For every important prompt, write:
+## Installation
 
-- what you asked,
-- what came back,
-- what was wrong with it (or "nothing"), and what you changed.
+Clone the repository:
 
-You will add at least one entry in every build. It counts toward your grade.
+```cmd
+git clone https://github.com/PiusObaro/das-2026-capstone-project.git
+```
 
-## Stack
+Enter the project folder:
 
-- **Frontend:** HTML, CSS, JavaScript (no framework)
-- **Backend:** Node.js 22.13 or newer, JavaScript API
-- **Database:** SQLite
-- **Tests:** Node's built-in test runner
-- No outside packages are needed. Check your Node version with `node --version`.
+```cmd
+cd das-2026-capstone-project
+```
 
-## Documents
+Install dependencies:
 
-- [docs/milestones.md](docs/milestones.md): the nine builds, what each delivers, and when it is done.
-- [docs/user-stories.md](docs/user-stories.md): the product backlog with acceptance criteria and the definition of done.
+```cmd
+npm ci
+```
 
-## Rules of the road
+## Environment Configuration
 
-- Work on a branch called `build-N`, open a pull request, merge to `main`. Do not push straight to `main`.
-- Never commit secrets, passwords or `.env` files.
-- Money is stored as whole numbers of the smallest unit (kobo or cents), never as decimals.
-- You are responsible for every line of your project, including the lines the AI wrote.
+The backend requires two environment variables:
+
+- `TOKEN_SECRET`
+- `QR_SIGNING_SECRET`
+
+Both must contain independent secret values of at least 32 bytes.
+
+Create a `.env` file in the project root:
+
+```text
+TOKEN_SECRET=your_private_random_token_secret
+QR_SIGNING_SECRET=your_private_random_qr_secret
+```
+
+Replace the example values with independently generated random secrets.
+
+**Important:** Never commit `.env` to GitHub or share its contents. The file is excluded through `.gitignore`.
+
+### Loading environment variables on Windows CMD
+
+In the backend terminal, run:
+
+```cmd
+for /f "usebackq delims=" %A in (".env") do @set "%A"
+```
+
+These variables must be loaded again in a fresh CMD session before starting the backend.
+
+## Running the Application
+
+### Start the backend
+
+In the first CMD window:
+
+```cmd
+npm start
+```
+
+The backend runs at:
+
+```text
+http://localhost:3000
+```
+
+### Start the frontend
+
+Open a second CMD window and enter the project folder.
+
+Run:
+
+```cmd
+npm run dev
+```
+
+The frontend runs at:
+
+```text
+http://localhost:5173
+```
+
+Open the frontend address in your browser to use EventHub.
+
+### Health Check
+
+The backend health endpoint is:
+
+```text
+http://localhost:3000/health
+```
+
+A successful response is:
+
+```json
+{"status":"ok"}
+```
+
+## Project Commands
+
+| Command | Purpose |
+|---|---|
+| `npm start` | Start the backend server. |
+| `npm run dev` | Start the frontend development server. |
+| `npm test` | Run automated tests. |
+| `npm run build` | Generate the production frontend build. |
+| `npm run demo` | Run the event booking demonstration. |
+| `npm run benchmark` | Compare Map lookup and array search performance. |
+
+## Benchmark Experiment
+
+The benchmark compares `Map.get()` and `Array.find()` using a larger booking collection.
+
+The completed experiment used:
+
+- 100,000 bookings and 500 lookups per method.
+- 200,000 bookings and 500 lookups per method.
+
+The measured results showed that `Map.get()` was substantially faster than `Array.find()` for the tested lookups.
+
+Run the experiment with:
+
+```cmd
+npm run benchmark
+```
+
+## Automated Testing
+
+Run the test suite with:
+
+```cmd
+npm test
+```
+
+The completed project test suite passed **46 tests with zero failures** during final verification of the GitHub `main` branch.
+
+## Documentation
+
+Additional project documentation is available in the `docs` folder:
+
+- `docs/milestones.md` — development milestones.
+- `docs/user-stories.md` — user stories and acceptance criteria.
+- `docs/ai-log.md` — AI assistance, corrections, verification and learning reflections.
+
+## Project Development
+
+EventHub was developed through nine Build milestones using Git and GitHub.
+
+Work was completed on development branches and integrated into `main` through pull requests.
+
+The project demonstrates practical application of software development concepts, including modular architecture, API development, database management, authentication, authorization, automated testing, performance benchmarking and continuous integration.
+
+## Author
+
+**Pius Obaro Martins**
+Junior Software Developer
+
+GitHub: [PiusObaro](https://github.com/PiusObaro)
