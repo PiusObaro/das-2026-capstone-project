@@ -4,6 +4,20 @@ This log records how ChatGPT was used as a learning, implementation and debuggin
 
 ## Build 1 — Domain Core in the Terminal
 
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help understanding and implementing the event ticketing domain, including events, ticket tiers, bookings, inventory rules and a FIFO waitlist.
+
+**What came back:**
+I received explanations and implementation guidance covering JavaScript modules, booking references, Map lookups, linked-list waitlists and the terminal demonstration.
+
+**What was wrong:**
+No specific incorrect AI output was recorded in my Build 1 notes. I still reviewed and tested the implementation.
+
+**What I changed:**
+I reviewed the domain logic, worked with the event and ticket inventory rules, implemented the waitlist behaviour and ran the terminal demonstration to verify booking, sold-out rejection and cancellation.
+
 ### Assistance used
 ChatGPT helped me understand JavaScript modules, objects, functions, events, ticket tiers and bookings.
 
@@ -28,6 +42,20 @@ I learned how to organise JavaScript modules, manage ticket inventory, implement
 
 ## Build 2 — Event Search, Sorting and Backlog
 
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help understanding event search, filtering, sorting and how to translate product requirements into user stories and acceptance criteria.
+
+**What came back:**
+I received explanations and guidance on search requirements, event data, sorting logic, backlog organisation and automated testing.
+
+**What was wrong:**
+No specific incorrect AI output was recorded in my Build 2 notes. The requirements still needed to be reviewed against the intended application behaviour.
+
+**What I changed:**
+I documented the product backlog in `docs/user-stories.md`, defined acceptance criteria and used the requirements to guide subsequent application development and testing.
+
 ### Assistance used
 ChatGPT helped me understand event search, filtering, sorting, user stories and automated testing.
 
@@ -48,6 +76,20 @@ I learned how to translate user needs into software requirements, organise a pro
 
 ## Build 3 — Architecture, State Machine and Server Skeleton
 
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help understanding the application architecture, the responsibilities of different modules, the booking lifecycle and how to create a basic Node.js server.
+
+**What came back:**
+I received explanations and implementation guidance on layered architecture, routes, services, domain rules, database responsibilities, HTTP responses and error handling.
+
+**What was wrong:**
+No specific incorrect AI output was recorded in my Build 3 notes. The architecture and server behaviour still needed to be tested.
+
+**What I changed:**
+I organised the application into separate responsibilities, developed the server skeleton and implemented and tested the health endpoint.
+
 ### Assistance used
 ChatGPT helped me understand layered architecture, HTTP, server responsibilities and booking states.
 
@@ -67,6 +109,20 @@ I learned why separating business rules from HTTP and database operations makes 
 ---
 
 ## Build 4 — Working REST API
+
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help developing a REST API to manage events, ticket tiers, publishing, bookings, payments and cancellations.
+
+**What came back:**
+I received guidance on API routes, HTTP methods, status codes, input validation and consistent error responses.
+
+**What was wrong:**
+No specific incorrect AI output was recorded in my Build 4 notes. The API behaviour needed to be checked through tests.
+
+**What I changed:**
+I implemented and reviewed the API operations, documented examples in `docs/api-examples.md` and developed API-level tests to verify the endpoints and error handling.
 
 ### Assistance used
 ChatGPT helped me develop and troubleshoot the REST API for the event ticketing application.
@@ -89,6 +145,20 @@ I learned how frontend applications communicate with backend servers through HTT
 
 ## Build 5 — SQLite and Inventory Protection
 
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help understanding SQLite database operations, table relationships, parameterised SQL queries and how to prevent ticket overselling.
+
+**What came back:**
+I received explanations and implementation guidance on database design, SQL queries, transactions and protecting ticket inventory during bookings.
+
+**What was wrong:**
+Database and booking behaviour required further testing to identify possible failures and inventory problems.
+
+**What I changed:**
+I developed the SQLite persistence layer, reviewed database operations and used automated tests to check booking and inventory behaviour.
+
 ### Assistance used
 ChatGPT helped me understand SQLite, database operations and the prevention of ticket overselling.
 
@@ -108,6 +178,20 @@ I learned how databases preserve application data and why inventory updates must
 ---
 
 ## Build 6 — Frontend Development
+
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help building the React frontend, creating interactive components and connecting the user interface to the backend API.
+
+**What came back:**
+I received guidance on React components, forms, frontend API requests, loading and error states, Vite and Material UI.
+
+**What was wrong:**
+Some component placement and variable-reference errors caused rendering problems during development.
+
+**What I changed:**
+I inspected browser errors, corrected component placement and variable references, connected frontend requests to backend endpoints and verified the application through production builds.
 
 ### Assistance used
 ChatGPT helped me develop the frontend and connect the user interface to the application functionality.
@@ -133,6 +217,20 @@ I learned how to build reusable React components, connect a frontend to an API a
 
 ## Build 7 — Authentication, Roles and Connected Application
 
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help implementing user registration, login, secure password storage, authentication tokens and role-based access for attendees, organizers and staff.
+
+**What came back:**
+I received guidance on password hashing with scrypt, signed authentication tokens, authorization checks and connecting frontend dashboards to backend endpoints.
+
+**What was wrong:**
+Authentication, authorization and API test failures required further investigation during integration.
+
+**What I changed:**
+I reviewed and corrected the authentication and API logic, implemented role restrictions and used automated tests to verify access control and user permissions.
+
 ### Assistance used
 ChatGPT helped me implement user authentication, role-based access and frontend integration.
 
@@ -156,6 +254,20 @@ I learned the difference between authentication and authorization, how passwords
 ---
 
 ## Build 8 — Refunds, Waitlist and Booking Expiry
+
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help implementing booking cancellations, refund calculations, waitlist processing and automatic expiry of unpaid bookings.
+
+**What came back:**
+I received explanations and implementation guidance on refund rules, ticket inventory release, waitlist states, timed offers and booking expiry.
+
+**What was wrong:**
+Booking and API test failures revealed areas that needed further investigation, particularly cancellation, inventory updates and repeated operations.
+
+**What I changed:**
+I reviewed the affected routes and database operations, corrected the implementation and expanded automated tests to cover refund boundaries, waitlist behaviour and repeated operations.
 
 ### Assistance used
 ChatGPT helped me implement booking cancellation, refund rules, waitlist processing and unpaid booking expiry.
@@ -185,6 +297,20 @@ I learned how business rules affect booking workflows, why boundary cases matter
 ---
 
 ## Build 9 — QR Check-in, CI and Security
+
+### AI interaction record (retrospective)
+
+**What I asked:**
+I asked for help implementing signed QR tickets, staff event assignments, ticket check-in, security protections and automated CI.
+
+**What came back:**
+I received guidance on HMAC-SHA256 signatures, QR ticket verification, database constraints, staff permissions, rate limiting and GitHub Actions.
+
+**What was wrong:**
+During development, repeated ticket scans needed additional database protection. The login rate-limit test also revealed that the login route was using the signup counter. A QR display component was initially placed in the wrong part of the React interface.
+
+**What I changed:**
+I added database checks and constraints to reject duplicate check-ins, corrected the login rate-limit counter, moved the QR component to the correct booking section and verified the corrections with automated tests.
 
 ### Assistance used
 ChatGPT was used as a learning, implementation and debugging assistant while completing the security and ticket check-in features.
