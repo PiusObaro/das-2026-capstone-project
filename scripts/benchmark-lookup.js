@@ -1,11 +1,15 @@
-
 import { performance } from "node:perf_hooks";
+
 import {
   createStore,
   createEvent,
   addTier,
   bookTickets
 } from "../src/domain/inventory.js";
+
+// Number of bookings and lookups required by the PDF.
+const BOOKINGS = 200_000;
+const LOOKUPS = 500;
 
 const store = createStore();
 
@@ -15,43 +19,50 @@ const event = createEvent(store, {
   venue: "Benchmark Venue",
   date: "2026-12-15"
 });
+
 const tier = addTier(store, event.id, {
   name: "Regular",
   priceCents: 5000,
-  capacity: 5000
+  capacity: BOOKINGS
 });
 
 const bookings = [];
 
-console.log("Creating 5,000 bookings...");
+console.log(`Creating ${BOOKINGS.toLocaleString()} bookings...`);
 
-for (let i = 1; i <= 5000; i++) {
-  const booking = bookTickets(store, tier.id, `Customer ${i}`, 1);
+for (let i = 1; i <= BOOKINGS; i++) {
+  const booking = bookTickets(
+    store,
+    tier.id,
+    `Customer ${i}`,
+    1
+  );
+
   bookings.push(booking);
 }
 
-const target = bookings[bookings.length - 1];
-const reference = target.reference;
-const iterations = 2000;
+// Select 500 bookings to look up.
+const targets = bookings.slice(-LOOKUPS);
 
 console.log("Bookings created:", bookings.length);
-console.log("Searching for:", reference);
-console.log("Running each test", iterations, "times...\n");
+console.log("Lookups per method:", LOOKUPS);
 
-// Test Map lookup
+// Test Map.get()
 const mapStart = performance.now();
 
-for (let i = 0; i < iterations; i++) {
-  store.bookingsByReference.get(reference);
+for (const booking of targets) {
+  store.bookingsByReference.get(booking.reference);
 }
 
 const mapEnd = performance.now();
 
-// Test Array lookup
+// Test Array.find()
 const arrayStart = performance.now();
 
-for (let i = 0; i < iterations; i++) {
-  bookings.find((booking) => booking.reference === reference);
+for (const booking of targets) {
+  bookings.find(
+    (item) => item.reference === booking.reference
+  );
 }
 
 const arrayEnd = performance.now();
@@ -59,7 +70,7 @@ const arrayEnd = performance.now();
 const mapTime = mapEnd - mapStart;
 const arrayTime = arrayEnd - arrayStart;
 
-console.log("=== LOOKUP BENCHMARK RESULTS ===");
+console.log("\n=== LOOKUP BENCHMARK RESULTS ===");
 console.log(`Map.get(): ${mapTime.toFixed(3)} milliseconds`);
 console.log(`Array.find(): ${arrayTime.toFixed(3)} milliseconds`);
 
@@ -69,4 +80,4 @@ if (mapTime < arrayTime) {
   console.log("\nArray.find() was faster in this test.");
 }
 
-console.log("Note: timings vary between computers and runs.");
+console.log("\nNote: timings vary between computers and runs.");
