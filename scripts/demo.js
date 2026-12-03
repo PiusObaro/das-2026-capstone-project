@@ -13,9 +13,11 @@ const store = createStore();
 console.log("=== EVENT TICKET BOOKING DEMO ===");
 
 const event = createEvent(store, {
-  name: "Lagos Tech Conference"
+  name: "Lagos Tech Conference",
+  city: "Lagos",
+  venue: "Eko Convention Centre",
+  date: "2026-12-15"
 });
-
 console.log("\nEvent created:", event.name);
 
 const tier = addTier(store, event.id, {

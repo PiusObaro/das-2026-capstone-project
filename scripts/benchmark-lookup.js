@@ -10,9 +10,11 @@ import {
 const store = createStore();
 
 const event = createEvent(store, {
-  name: "Benchmark Test Event"
+  name: "Benchmark Test Event",
+  city: "Lagos",
+  venue: "Benchmark Venue",
+  date: "2026-12-15"
 });
-
 const tier = addTier(store, event.id, {
   name: "Regular",
   priceCents: 5000,
