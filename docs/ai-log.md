@@ -223,6 +223,28 @@ The following checks were completed:
 I learned how digital signatures help prevent forged tickets, how database constraints can prevent duplicate check-ins, how staff permissions protect event entry and how automated workflows help maintain software quality.
 
 ---
+## Additional Benchmark Verification — Final PDF Review
+
+### What I asked
+I asked ChatGPT to compare the benchmark script with the original capstone PDF and verify whether the required experiment had been completed.
+
+### What came back
+The PDF required testing 100,000 bookings with 500 lookups, then doubling the number of bookings and running the benchmark again.
+
+### What was wrong and what I changed
+The earlier benchmark used 5,000 bookings and 2,000 lookups. I updated `scripts/benchmark-lookup.js` to use 100,000 bookings and 500 lookups. I then repeated the experiment with 200,000 bookings.
+
+### Verification results
+
+| Booking count | Map.get() | Array.find() |
+|---|---:|---:|
+| 100,000 | 0.249 ms | 4,741.849 ms |
+| 200,000 | 0.126 ms | 8,096.028 ms |
+
+The results showed that Map lookup remained below one millisecond, while Array.find() took longer with the larger booking collection. Timings can vary between runs.
+
+### Learning reflection
+I learned how to compare Map lookup with array searching using larger datasets, how lookup performance changes as data grows, and why choosing appropriate data structures matters.
 
 ## Overall Reflection
 
