@@ -253,6 +253,66 @@ env: {
   );
 
   assert.equal(ownershipResponse.status, 403);
+    // An organizer can assign staff to their own event.
+  const assignStaffResponse = await fetch(
+    `${baseUrl}/api/events/${event.id}/staff`,
+    {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        name: "Event Door Staff",
+        email: "doorstaff@example.com",
+        password: "StaffPassword123",
+      }),
+    }
+  );
+
+  assert.equal(assignStaffResponse.status, 201);
+
+  const assignedStaff = await assignStaffResponse.json();
+
+  assert.equal(assignedStaff.staff.role, "staff");
+  assert.equal(assignedStaff.eventId, event.id);
+
+    // Assigned staff can log in using their account.
+  const staffLoginResponse = await fetch(
+    `${baseUrl}/api/auth/login`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "doorstaff@example.com",
+        password: "StaffPassword123",
+      }),
+    }
+  );
+
+  assert.equal(staffLoginResponse.status, 200);
+
+  const staffLogin = await staffLoginResponse.json();
+
+  assert.equal(staffLogin.user.role, "staff");
+  assert.ok(staffLogin.token);
+
+
+  // Another organizer cannot assign staff to this event.
+  const unauthorizedStaffResponse = await fetch(
+    `${baseUrl}/api/events/${event.id}/staff`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${secondOrganizer.token}`,
+      },
+      body: JSON.stringify({
+        name: "Unauthorized Staff",
+        email: "unauthorized-staff@example.com",
+        password: "StaffPassword123",
+      }),
+    }
+  );
+
+  assert.equal(unauthorizedStaffResponse.status, 403);
   // 2. Add a ticket tier.
       // 2. Add a ticket tier.
   const tierResponse = await fetch(
@@ -306,6 +366,22 @@ env: {
     "Content-Type": "application/json",
     Authorization: `Bearer ${attendee.token}`,
   };
+
+    // An attendee cannot assign staff to an event.
+  const attendeeStaffResponse = await fetch(
+    `${baseUrl}/api/events/${event.id}/staff`,
+    {
+      method: "POST",
+      headers: attendeeHeaders,
+      body: JSON.stringify({
+        name: "Attendee Created Staff",
+        email: "attendee-staff@example.com",
+        password: "StaffPassword123",
+      }),
+    }
+  );
+
+  assert.equal(attendeeStaffResponse.status, 403);
 
     // Create a second ticket tier for multi-tier booking.
   const vipTierResponse = await fetch(
@@ -538,6 +614,127 @@ assert.equal(updatedVipTier.available, 4);
 
   const myTickets = await myTicketsResponse.json();
 
+
+  // Build 9: Verify QR tickets are returned for paid bookings.
+  const paidBookingWithQr = myTickets.bookings.find(
+    (item) => item.reference === booking.reference
+  );
+
+  assert.ok(paidBookingWithQr);
+  assert.equal(paidBookingWithQr.qrTickets.length, 2);
+
+  // Assigned staff checks in the first ticket.
+  const checkInResponse = await fetch(
+    `${baseUrl}/api/staff/check-in`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${staffLogin.token}`,
+      },
+      body: JSON.stringify({
+        qrTicket: paidBookingWithQr.qrTickets[0].qrTicket,
+      }),
+    }
+  );
+
+  assert.equal(checkInResponse.status, 200);
+
+  const checkInResult = await checkInResponse.json();
+
+  assert.equal(checkInResult.checkedIn, true);
+  assert.equal(checkInResult.ticketNumber, 1);
+
+    // The same ticket cannot be checked in twice.
+  const repeatCheckInResponse = await fetch(
+    `${baseUrl}/api/staff/check-in`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${staffLogin.token}`,
+      },
+      body: JSON.stringify({
+        qrTicket: paidBookingWithQr.qrTickets[0].qrTicket,
+      }),
+    }
+  );
+
+const repeatCheckInBody = await repeatCheckInResponse.text();
+
+console.log("Repeat check-in status:", repeatCheckInResponse.status);
+console.log("Repeat check-in body:", repeatCheckInBody);
+
+assert.equal(repeatCheckInResponse.status, 409);
+
+
+  // Build 9: Two simultaneous scans must not check in the same ticket twice.
+  const concurrentQrTicket =
+    paidBookingWithQr.qrTickets[1].qrTicket;
+
+  const concurrentCheckIns = await Promise.all([
+    fetch(`${baseUrl}/api/staff/check-in`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${staffLogin.token}`,
+      },
+      body: JSON.stringify({
+        qrTicket: concurrentQrTicket,
+      }),
+    }),
+
+    fetch(`${baseUrl}/api/staff/check-in`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${staffLogin.token}`,
+      },
+      body: JSON.stringify({
+        qrTicket: concurrentQrTicket,
+      }),
+    }),
+  ]);
+
+  const concurrentStatuses = concurrentCheckIns
+    .map((response) => response.status)
+    .sort((a, b) => a - b);
+
+  assert.deepEqual(concurrentStatuses, [200, 409]);
+
+
+  // Forged QR tickets must be rejected.
+  const forgedQrTicket = paidBookingWithQr.qrTickets[1].qrTicket + "x";
+
+  const forgedCheckInResponse = await fetch(
+    `${baseUrl}/api/staff/check-in`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${staffLogin.token}`,
+      },
+      body: JSON.stringify({
+        qrTicket: forgedQrTicket,
+      }),
+    }
+  );
+
+  assert.equal(forgedCheckInResponse.status, 400);
+
+    // Attendees must not be allowed to check in tickets.
+  const attendeeCheckInResponse = await fetch(
+    `${baseUrl}/api/staff/check-in`,
+    {
+      method: "POST",
+      headers: attendeeHeaders,
+      body: JSON.stringify({
+        qrTicket: paidBookingWithQr.qrTickets[1].qrTicket,
+      }),
+    }
+  );
+
+  assert.equal(attendeeCheckInResponse.status, 403);
   assert.ok(
     myTickets.bookings.some(
       (item) => item.reference === booking.reference
@@ -805,5 +1002,50 @@ assert.equal(secondMyTickets.bookings.length, 0);
   assert.equal(
     acceptedWaitlistBooking.paymentStatus,
     "UNPAID"
+  );
+
+    // Build 9: Test login rate limiting.
+  // The successful staff login earlier counts as request 1.
+
+  for (let attempt = 0; attempt < 9; attempt++) {
+    const response = await fetch(
+      `${baseUrl}/api/auth/login`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: "unknown@example.com",
+          password: "WrongPassword123",
+        }),
+      }
+    );
+
+    assert.equal(response.status, 401);
+  }
+
+  // The 11th login request must be blocked.
+  const rateLimitResponse = await fetch(
+    `${baseUrl}/api/auth/login`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: "unknown@example.com",
+        password: "WrongPassword123",
+      }),
+    }
+  );
+
+  assert.equal(rateLimitResponse.status, 429);
+
+  const rateLimitBody = await rateLimitResponse.json();
+
+  assert.equal(
+    rateLimitBody.error.code,
+    "RATE_LIMITED"
   );
 });

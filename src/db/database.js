@@ -92,6 +92,29 @@ export function openDatabase(filePath = databasePath) {
       expires_at TEXT,
       FOREIGN KEY (tier_id) REFERENCES tiers(id),
       FOREIGN KEY (attendee_id) REFERENCES users(id)
+  );
+
+    CREATE TABLE IF NOT EXISTS staff_event_assignments (
+      id TEXT PRIMARY KEY,
+      staff_id TEXT NOT NULL,
+      event_id TEXT NOT NULL,
+      assigned_by TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (staff_id) REFERENCES users(id),
+      FOREIGN KEY (event_id) REFERENCES events(id),
+      FOREIGN KEY (assigned_by) REFERENCES users(id),
+      UNIQUE (staff_id, event_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS ticket_checkins (
+      id TEXT PRIMARY KEY,
+      booking_id TEXT NOT NULL,
+      ticket_number INTEGER NOT NULL CHECK (ticket_number >= 1),
+      staff_id TEXT NOT NULL,
+      checked_in_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (booking_id) REFERENCES bookings(id),
+      FOREIGN KEY (staff_id) REFERENCES users(id),
+      UNIQUE (booking_id, ticket_number)
     );
   `); 
 

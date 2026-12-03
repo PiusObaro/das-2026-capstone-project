@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+import { QRCodeSVG } from "qrcode.react";
 import {
   Alert,
   AppBar,
@@ -18,6 +20,7 @@ import {
   Toolbar,
   TextField,
   Typography,
+  MenuItem,
 } from "@mui/material";
 
 import EventIcon from "@mui/icons-material/Event";
@@ -35,6 +38,8 @@ import {
   getOrganizerBookings,
   addTicketTier,
   publishEvent,
+  assignStaff,
+  checkInTicket,
 } from "./api.js";
 function App() {
   const [events, setEvents] = useState([]);
@@ -82,6 +87,22 @@ const [tierLoading, setTierLoading] = useState(false);
 const [tierError, setTierError] = useState("");
 const [ticketsLoading, setTicketsLoading] = useState(false);
 const [ticketsError, setTicketsError] = useState("");
+
+// Staff assignment form.
+const [staffName, setStaffName] = useState("");
+const [staffEmail, setStaffEmail] = useState("");
+const [staffPassword, setStaffPassword] = useState("");
+const [staffEventId, setStaffEventId] = useState("");
+const [staffLoading, setStaffLoading] = useState(false);
+const [staffError, setStaffError] = useState("");
+const [staffSuccess, setStaffSuccess] = useState("");
+
+// Staff ticket check-in form.
+const [qrTicketInput, setQrTicketInput] = useState("");
+const [checkInLoading, setCheckInLoading] = useState(false);
+const [checkInError, setCheckInError] = useState("");
+const [checkInSuccess, setCheckInSuccess] = useState("");
+
 async function loadEvents() {
   try {
     const result = await getEvents();
@@ -92,6 +113,30 @@ async function loadEvents() {
     setLoading(false);
   }
 }
+
+
+async function handleCheckIn(event) {
+  event.preventDefault();
+
+  setCheckInLoading(true);
+  setCheckInError("");
+  setCheckInSuccess("");
+
+  try {
+    const result = await checkInTicket(
+      qrTicketInput.trim(),
+      token
+    );
+
+    setCheckInSuccess(result.message);
+    setQrTicketInput("");
+  } catch (err) {
+    setCheckInError(err.message);
+  } finally {
+    setCheckInLoading(false);
+  }
+}
+
 
 async function loadOrganizerBookings(token) {
   setBookingsLoading(true);
@@ -268,6 +313,41 @@ async function handlePublishEvent(eventId) {
   }
 }
 
+
+async function handleAssignStaff(event) {
+  event.preventDefault();
+
+  setStaffLoading(true);
+  setStaffError("");
+  setStaffSuccess("");
+
+  try {
+    const result = await assignStaff(
+      staffEventId,
+      {
+        name: staffName,
+        email: staffEmail,
+        password: staffPassword,
+      },
+      token
+    );
+
+    setStaffSuccess(
+      `Staff member ${result.staff.name} assigned successfully.`
+    );
+
+    setStaffName("");
+    setStaffEmail("");
+    setStaffPassword("");
+    setStaffEventId("");
+  } catch (err) {
+    setStaffError(err.message);
+  } finally {
+    setStaffLoading(false);
+  }
+}
+
+
 async function handleBooking() {
   if (!currentUser || !token) {
     setBookingError("Please log in before booking tickets.");
@@ -441,6 +521,20 @@ onClick={() =>
   </Button>
 )}
 
+{currentUser?.role === "staff" && (
+  <Button
+    color="inherit"
+    onClick={() =>
+      document.getElementById("staff-checkin")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      })
+    }
+  >
+    Staff Check-in
+  </Button>
+)}
+
           <Button
   color="inherit"
   sx={{
@@ -556,6 +650,9 @@ backgroundColor: "#E3EEFC",  }}
                   size="small"
                   sx={{ mb: 2 }}
                 />
+
+
+
 
                 <Typography
                  variant="h5"
@@ -761,6 +858,85 @@ backgroundColor: "#E3EEFC",  }}
         You have not created any events yet.
       </Alert>
     )}
+
+
+  {/* Assign Staff to an Event */}
+  <Card sx={{ p: 3, mt: 4, mb: 4 }}>
+    <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
+      Assign Staff to an Event
+    </Typography>
+
+    <Typography color="text.secondary" sx={{ mb: 2 }}>
+      Create a staff account and assign that person to one of your events.
+    </Typography>
+
+    <Box
+      component="form"
+      onSubmit={handleAssignStaff}
+      sx={{ display: "grid", gap: 2 }}
+    >
+      <TextField
+  select
+  label="Select Event"
+  value={staffEventId}
+  onChange={(e) => setStaffEventId(e.target.value)}
+  fullWidth
+  required
+>
+  <MenuItem value="">
+    Choose an event
+  </MenuItem>
+
+  {myEvents.map((event) => (
+    <MenuItem key={event.id} value={event.id}>
+      {event.title}
+    </MenuItem>
+  ))}
+</TextField>
+      <TextField
+        label="Staff Full Name"
+        value={staffName}
+        onChange={(e) => setStaffName(e.target.value)}
+        required
+      />
+
+      <TextField
+        label="Staff Email"
+        type="email"
+        value={staffEmail}
+        onChange={(e) => setStaffEmail(e.target.value)}
+        required
+      />
+
+      <TextField
+        label="Staff Password"
+        type="password"
+        value={staffPassword}
+        onChange={(e) => setStaffPassword(e.target.value)}
+        helperText="Use at least 8 characters."
+        inputProps={{ minLength: 8 }}
+        required
+      />
+
+      {staffError && (
+        <Alert severity="error">{staffError}</Alert>
+      )}
+
+      {staffSuccess && (
+        <Alert severity="success">{staffSuccess}</Alert>
+      )}
+
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={staffLoading || myEvents.length === 0}
+      >
+        {staffLoading ? "Assigning Staff..." : "Create and Assign Staff"}
+      </Button>
+    </Box>
+  </Card>
+
+
   {/* Organizer Bookings */}
 <Box sx={{ mt: 5 }}>
   <Typography variant="h5" fontWeight="bold" sx={{ mb: 2 }}>
@@ -823,6 +999,55 @@ backgroundColor: "#E3EEFC",  }}
   </Box>
 )}
 
+
+{currentUser?.role === "staff" && (
+  <Box
+    id="staff-checkin"
+    sx={{ mb: 5 }}
+  >
+    <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
+      Staff Ticket Check-in
+    </Typography>
+
+    <Card sx={{ p: 3 }}>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
+        Enter or scan the signed QR ticket content to verify an attendee's ticket.
+      </Typography>
+
+      <Box
+        component="form"
+        onSubmit={handleCheckIn}
+        sx={{ display: "grid", gap: 2 }}
+      >
+        <TextField
+          label="QR Ticket Content"
+          value={qrTicketInput}
+          onChange={(e) => setQrTicketInput(e.target.value)}
+          multiline
+          minRows={3}
+          fullWidth
+          required
+        />
+
+        {checkInError && (
+          <Alert severity="error">{checkInError}</Alert>
+        )}
+
+        {checkInSuccess && (
+          <Alert severity="success">{checkInSuccess}</Alert>
+        )}
+
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={checkInLoading}
+        >
+          {checkInLoading ? "Checking Ticket..." : "Verify and Check In"}
+        </Button>
+      </Box>
+    </Card>
+  </Box>
+)}
 
        
 {currentUser?.role === "attendee" && (
@@ -900,6 +1125,46 @@ backgroundColor: "#E3EEFC",  }}
               color={booking.paymentStatus === "PAID" ? "success" : "warning"}
               sx={{ mt: 2 }}
             />
+                        {booking.qrTickets?.length > 0 && (
+              <Box sx={{ mt: 3 }}>
+                <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
+                  Your Ticket QR Codes
+                </Typography>
+
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 3,
+                  }}
+                >
+                  {booking.qrTickets.map((ticket) => (
+                    <Box
+                      key={ticket.ticketNumber}
+                      sx={{
+                        p: 2,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        borderRadius: 2,
+                        textAlign: "center",
+                      }}
+                    >
+                      <Typography fontWeight="bold" sx={{ mb: 1 }}>
+                        Ticket {ticket.ticketNumber}
+                      </Typography>
+
+                      <QRCodeSVG
+                        value={ticket.qrTicket}
+                        size={180}
+                        level="M"
+                        includeMargin
+                      />
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            )}
+
           </CardContent>
         </Card>
       ))}

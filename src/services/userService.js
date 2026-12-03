@@ -1,4 +1,3 @@
-
 import { DomainError } from "../domain/errors.js";
 import { newId } from "../domain/ids.js";
 import {
@@ -121,5 +120,46 @@ export function createUserService(db, tokenSecret) {
     return { user, token };
   }
 
-  return { signup, login };
+  async function createStaff({ name, email, password }) {
+  if (typeof name !== "string" || !name.trim()) {
+    throw new DomainError("Name is required.", "VALIDATION");
+  }
+
+  if (typeof email !== "string" || !email.trim()) {
+    throw new DomainError("Email is required.", "VALIDATION");
+  }
+
+  if (
+    typeof password !== "string" ||
+    password.length < 8
+  ) {
+    throw new DomainError(
+      "Password must contain at least 8 characters.",
+      "VALIDATION"
+    );
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (findUserByEmail.get(normalizedEmail)) {
+    throw new DomainError(
+      "Email is already registered.",
+      "CONFLICT"
+    );
+  }
+
+  const id = newId();
+  const passwordHash = await hashPassword(password);
+
+  insertUser.run(
+    id,
+    name.trim(),
+    normalizedEmail,
+    passwordHash,
+    "staff"
+  );
+
+  return findUserById.get(id);
 }
+
+return { signup, login, createStaff };}

@@ -139,3 +139,29 @@ export function getOrganizerBookings(token) {
     },
   });
 }
+
+
+// Assign a staff member to an organizer's event.
+export function assignStaff(eventId, staffDetails, token) {
+  return apiRequest(
+    `/events/${encodeURIComponent(eventId)}/staff`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(staffDetails),
+    }
+  );
+}
+
+// Check in a ticket using its signed QR ticket content.
+export function checkInTicket(qrTicket, token) {
+  return apiRequest("/staff/check-in", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ qrTicket }),
+  });
+}

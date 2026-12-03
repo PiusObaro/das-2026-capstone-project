@@ -9,7 +9,20 @@ const currentFile = fileURLToPath(import.meta.url);
 const currentDirectory = path.dirname(currentFile);
 const publicDirectory = path.resolve(currentDirectory, "../../public");
 
+// Build 9: Apply basic security headers to every response.
+function applySecurityHeaders(res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-XSS-Protection", "0");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'self'; object-src 'none'; frame-ancestors 'none';"
+  );
+}
 const server = http.createServer(async (req, res) => {
+  applySecurityHeaders(res);
+
   const requestUrl = new URL(req.url, "http://localhost");
 
   // Keep the health endpoint from Build 3.
